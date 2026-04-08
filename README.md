@@ -1,5 +1,7 @@
 # College Crime / Incident Reporting System
 
+[![GitHub Release](https://img.shields.io/github/v/release/rajputranjan7/crimeincident)](https://github.com/rajputranjan7/crimeincident/releases)
+
 A full-stack web application for secure, digital campus incident reporting with role-based dashboards.
 
 ## 🚀 Features
