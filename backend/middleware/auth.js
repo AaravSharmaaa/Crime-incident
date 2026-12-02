@@ -5,8 +5,33 @@ const User = require('../models/User');
 const protect = async (req, res, next) => {
     let token;
 
+    // Extract Bearer token if present
     if (req.headers.authorization && req.headers.authorization.startsWith('Bearer')) {
         token = req.headers.authorization.split(' ')[1];
+    }
+
+    // Development bypass: when enabled, auto-assign a dev admin user so protected routes are accessible without credentials.
+    if (process.env.NODE_ENV === 'development' && process.env.ENABLE_DEV_LOGIN === 'true') {
+        try {
+            const devEmail = process.env.DEV_EMAIL || 'dev@local.com';
+            let devUser = await User.findOne({ email: devEmail });
+
+            if (!devUser) {
+                devUser = await User.create({
+                    name: 'Dev User',
+                    email: devEmail,
+                    password: process.env.DEV_PASSWORD || 'devpass',
+                    role: 'admin',
+                    isActive: true
+                });
+            }
+
+            req.user = devUser;
+            return next();
+        } catch (err) {
+            console.error('Dev auth bypass error:', err.message || err);
+            // Fall through to normal behavior if dev bypass fails
+        }
     }
 
     if (!token) {

@@ -212,3 +212,41 @@ exports.changePassword = async (req, res) => {
     });
   }
 };
+
+// Dev-only login endpoint for local testing
+exports.devLogin = async (req, res) => {
+  // Allow when NODE_ENV=development or explicit flag ENABLE_DEV_LOGIN=true
+  if (process.env.NODE_ENV !== 'development' && process.env.ENABLE_DEV_LOGIN !== 'true') {
+    return res.status(403).json({ success: false, message: 'Dev login disabled' });
+  }
+
+  try {
+    const devEmail = 'dev@local.com';
+    let user = await User.findOne({ email: devEmail });
+
+    if (!user) {
+      user = await User.create({
+        name: 'Dev User',
+        email: devEmail,
+        password: 'devpass',
+        role: 'admin',
+        isActive: true
+      });
+    }
+
+    const token = generateToken(user._id);
+
+    res.status(200).json({
+      success: true,
+      token,
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        role: user.role
+      }
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
